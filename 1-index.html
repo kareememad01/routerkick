@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>راوترك — تحكم في راوترك من أي مكان</title>
+<meta name="description" content="برنامج صغير في البيت بيفتحلك صفحة الراوتر وأزرار التحكم من موبايلك وانت بره، من غير بورت مفتوح ومن غير إعدادات معقدة.">
+<meta name="theme-color" content="#0f7a58">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f7a58'/%3E%3Cpath d='M8 21c4-9 12-9 16 0' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='23' r='2' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #17181c;
+    --ink-2: #5c5f66;
+    --ink-3: #8b8e95;
+    --paper: #ffffff;
+    --ground: #f5f3ef;
+    --line: #e8e6e1;
+    --brand: #0f7a58;
+    --brand-soft: #eaf4ef;
+    --radius: 20px;
+    --shadow: 0 1px 2px rgba(23, 24, 28, .04), 0 12px 32px rgba(23, 24, 28, .06);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.85;
+    letter-spacing: 0;
+  }
+  .wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  .sheet {
+    background: var(--paper);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin: 24px auto 40px;
+    max-width: 1080px;
+    overflow: hidden;
+  }
+  header.bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 18px 24px; border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
+  .brand svg { display: block; }
+  .brand span.ar { color: var(--ink-3); font-weight: 500; font-size: 14px; }
+  .bar a.cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--brand); color: #fff; text-decoration: none;
+    padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    min-height: 44px;
+  }
+  .bar a.cta:hover { background: #0c6349; }
+
+  .hero { padding: 56px 24px 40px; }
+  .badge {
+    display: inline-block; background: var(--brand-soft); color: var(--brand);
+    font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; margin-bottom: 18px;
+  }
+  h1 {
+    font-size: clamp(30px, 6vw, 48px); line-height: 1.2; margin: 0 0 16px;
+    font-weight: 700; letter-spacing: -.02em;
+  }
+  .lede { font-size: clamp(16px, 2.4vw, 19px); color: var(--ink-2); margin: 0; max-width: 34em; }
+
+  section { padding: 8px 24px 32px; }
+  h2 { font-size: clamp(20px, 3vw, 26px); font-weight: 600; margin: 0 0 4px; letter-spacing: -.01em; }
+  .kicker { color: var(--ink-3); font-size: 13px; font-weight: 600; margin: 0 0 2px; }
+  .rule { height: 1px; background: var(--line); margin: 28px 0 0; }
+
+  .grid { display: grid; grid-template-columns: 1fr; gap: 0; margin-top: 20px; }
+  .card { padding: 18px 0; border-top: 1px solid var(--line); }
+  .card:first-child { border-top: 0; }
+  .card h3 { margin: 0 0 4px; font-size: 17px; font-weight: 600; display: flex; gap: 10px; align-items: baseline; }
+  .card .n { color: var(--ink-3); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .card p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+  ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 20px 0 0; }
+  ol.steps li { counter-increment: s; display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+  ol.steps li:first-child { border-top: 0; }
+  ol.steps li::before {
+    content: counter(s); grid-row: 1; align-self: start;
+    width: 28px; height: 28px; border-radius: 50%; background: var(--brand-soft); color: var(--brand);
+    font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps p { margin: 0; }
+
+  .facts { display: grid; grid-template-columns: 1fr; gap: 0; margin-top: 24px; border-top: 1px solid var(--line); }
+  .fact { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .fact dt { color: var(--ink-3); font-size: 13px; font-weight: 600; margin: 0; }
+  .fact dd { margin: 0; font-size: 15px; font-weight: 500; }
+
+  .note {
+    background: #faf9f6; border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px; margin-top: 20px;
+  }
+  .note h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+  .note p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+  .contact { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 0 22px; border-radius: 999px; text-decoration: none;
+    font-weight: 600; font-size: 15px; border: 1px solid transparent;
+  }
+  .btn.primary { background: var(--brand); color: #fff; }
+  .btn.primary:hover { background: #0c6349; }
+  .btn.ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+  .btn.ghost:hover { border-color: #cfccc5; }
+
+  footer { padding: 24px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+  footer a { color: var(--ink-2); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (min-width: 720px) {
+    .sheet { margin: 40px auto 64px; }
+    header.bar, .hero, section, footer { padding-left: 44px; padding-right: 44px; }
+    .hero { padding-top: 72px; padding-bottom: 48px; }
+    .grid { grid-template-columns: 1fr 1fr; column-gap: 44px; }
+    .card:nth-child(2) { border-top: 0; }
+    .facts { grid-template-columns: repeat(3, 1fr); column-gap: 32px; }
+    .fact { border-bottom: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero > * { animation: rise .5s ease both; }
+    .hero h1 { animation-delay: .04s; }
+    .hero .lede { animation-delay: .08s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="bar">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f7a58"/><path d="M8 21c4-9 12-9 16 0" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="16" cy="23" r="2" fill="white"/></svg>
+      RouterKick <span class="ar">راوترك</span>
+    </div>
+    <a class="cta" href="https://wa.me/201129847667">كلّمنا على واتساب</a>
+  </header>
+
+  <div class="hero">
+    <div class="badge">النسخة الأولى</div>
+    <h1>راوترك، من أي مكان</h1>
+    <p class="lede">برنامج صغير في البيت بيفتحلك صفحة الراوتر وأزرار التحكم من موبايلك وانت بره، من غير بورت مفتوح ومن غير إعدادات معقدة.</p>
+  </div>
+
+  <section>
+    <p class="kicker">المميزات</p>
+    <h2>إيه اللي بيعمله</h2>
+    <div class="grid">
+      <div class="card"><h3><span class="n">1</span> صفحة الراوتر من بره</h3><p>نفس صفحة الراوتر اللي بتفتحها وانت في البيت، بتفتحها من أي مكان.</p></div>
+      <div class="card"><h3><span class="n">2</span> باسورد الواي فاي بضغطة</h3><p>غيّر اسم الشبكة والباسورد، واعمل باسورد قوي من غير ما تفكر.</p></div>
+      <div class="card"><h3><span class="n">3</span> مين متوصل</h3><p>شوف كل جهاز على الشبكة، واقفل أي جهاز بضغطة أو بجدول وقت.</p></div>
+      <div class="card"><h3><span class="n">4</span> حجب تطبيقات</h3><p>احجب تيك توك وغيرها عن كل أجهزة الواي فاي، في حدود اللي الراوتر يقدر عليه.</p></div>
+      <div class="card"><h3><span class="n">5</span> حماية المحتوى</h3><p>DNS جاهز يحجب المحتوى غير المناسب لكل الأجهزة على الشبكة.</p></div>
+      <div class="card"><h3><span class="n">6</span> تنبيهات</h3><p>اعرف لما جهاز جديد يتوصل، أو لما النت يقع في البيت.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">الطريقة</p>
+    <h2>بيشتغل إزاي</h2>
+    <ol class="steps">
+      <li><p>جهاز صغير في البيت، موبايل قديم أو لابتوب سايبه شغال على الواي فاي.</p></li>
+      <li><p>بتكتب باسورد الراوتر مرة واحدة، والبرنامج بيفتكرها على الجهاز ده.</p></li>
+      <li><p>من أي مكان، بتفتح التطبيق من موبايلك وتلاقي نفس الأزرار.</p></li>
+    </ol>
+    <dl class="facts">
+      <div class="fact"><dt>بيشتغل على</dt><dd>أي راوتر ليه صفحة تحكم، مش موديل واحد</dd></div>
+      <div class="fact"><dt>محتاج بورت مفتوح</dt><dd>لأ</dd></div>
+      <div class="fact"><dt>البيانات فين</dt><dd>على الجهاز اللي في البيت</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <p class="kicker">بصراحة</p>
+    <h2>قبل ما تجربه</h2>
+    <div class="note">
+      <h3>لسه محتاج تجربة على راوتر حقيقي</h3>
+      <p>النسخة دي متجربة بالكامل على راوتر وهمي بيحاكي موديل Huawei HG8145V5. أي ميزة مش موجودة على موديلك، البرنامج بيقولك عليها بدل ما يديك زرار مش بيعمل حاجة.</p>
+    </div>
+    <div class="contact">
+      <a class="btn primary" href="https://wa.me/201129847667">واتساب</a>
+      <a class="btn ghost" href="https://www.facebook.com/share/1AJBEvgnx5/">فيسبوك</a>
+    </div>
+  </section>
+
+  <footer>
+    <span>صنعه كريم عماد</span>
+    <span>الصفحة دي تعريف بالبرنامج، ومفيش حاجة بتتباع أو بتتحجز منها.</span>
+  </footer>
+</div>
+</body>
+</html>
